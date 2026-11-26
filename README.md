@@ -29,3 +29,5 @@ https://github.com/user-attachments/assets/96f977b2-bc88-49da-9c19-ba4ceac05656
 https://github.com/user-attachments/assets/ca75ccab-5be7-4cf9-be03-21ae44211b72
 
 # X-Vert-Tailsitter-UAV
+[Trajectory_Waypoints.pdf](https://github.com/user-attachments/files/35447506/Trajectory_Waypoints.pdf)
+<img width="3665" height="3075" alt="Optimised_Trajectory" src="https://github.com/user-attachments/assets/a0bc615b-86a3-43ab-a76f-0341008f883f" />
