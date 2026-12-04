@@ -1,0 +1,10 @@
+slprj/
+*.slxc
+*.autosave
+*.mdl.r20*
+*.slx.r20*
+*.asv
+*.m~
+*.mat~
+.DS_Store
+Thumbs.db
