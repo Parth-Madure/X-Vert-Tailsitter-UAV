@@ -8,3 +8,9 @@ slprj/
 *.mat~
 .DS_Store
 Thumbs.db
+# MATLAB / Simulink generated artifacts
+slprj/
+*.slxc
+*.autosave
+*.asv
+src/trajectory_optimization/generated_timeseries/

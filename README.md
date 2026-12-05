@@ -51,22 +51,45 @@ Tailsitter VTOL UAVs execute a **~90° pitch transition** between vertical tail-
 ```text
 X-Vert-Tailsitter-UAV/
 ├── docs/
-│   ├── BTP_Report.pdf                                               # Complete BTP thesis report (derivations, code & results)
-│   └── BTP_Presentation.pdf                                         # BTP presentation slides & simulation walkthrough
 ├── models/
-│   ├── controller_2_INDI_Robust.slx                                 # Closed-loop 6-DOF INDI + flatness + robustness model
-│   └── Controller_1_model.slx                                       # Baseline 8-phase cascaded longitudinal control model
+│   ├── Controller_1_model.slx
+│   └── controller_2_INDI_Robust.slx       <-- update with fixed Simulink_INDI_model.slx
 ├── references/
-│   ├── A_global_controller_for_flying_wing_tailsitter_vehicles.pdf  # Ritz & D'Andrea (ICRA 2017)
-│   └── Modeling_and_Control_of_a_Tailsitter_UAV.pdf                 # Chiappinelli & Nahon (ICUAS 2018)
 ├── results/
-│   ├── Simulation_videos/                                           # 3D trajectory & controller flight animations (.mp4)
-│   ├── Optimised_Trajectory.png                                     # Optimised 3D climb-and-circle reference
-│   ├── INDI_architecture.png                                        # 8-block INDI + flatness + mixer architecture
-│   ├── Trajectory_pipeline.png                                      # Septic-spline fmincon & 14-channel export pipeline
-│   ├── baseline_architecture.png                                    # 8-phase cascaded baseline architecture
-│   ├── Xvert_cad.png                                                # Twin-tractor flying-wing CAD rendering
-│   ├── hover_cruise_attitude.png                                    # Hover vs. cruise force & attitude schematic
-│   └── Coordinate_frames.png                                        # NED/body frames & elevon sign convention
+│   ├── Simulation_videos/
+│   │   └── Controller_2_INDI/             <-- Circle, Lemniscate, and Line MP4 videos
+│   └── trajectory_optimization/
+│       ├── circle/                        <-- 3D & diagnostics PNGs
+│       ├── lemniscate/                    <-- fixes "Lemnisacte" folder typo
+│       └── line/                          <-- 3D & diagnostics PNGs
+├── src/
+│   └── trajectory_optimization/
+│       ├── step1_params.m
+│       ├── step2_flatness.m
+│       ├── step3_waypoints.m
+│       ├── step4_cost_weights.m
+│       ├── step5_minco_optimize.m
+│       ├── step6_plot_and_export.m
+│       └── run_simulink_tracking.m
 ├── .gitignore
 └── README.md
+
+## Trajectory Optimization (MINCO + Differential Flatness)
+
+A modular 6-step offline trajectory generation pipeline in `src/trajectory_optimization/` generates dynamically feasible, minimum-snap (MINCO) 3D trajectories with smooth VTOL takeoff, curved transition, cruise (~5 m/s), backtransition, and landing phases:
+
+| Script | Role |
+| :--- | :--- |
+| `step1_params.m` | Vehicle inertia, analytic airfoil aerodynamics, physical limits, and solver settings |
+| `step2_flatness.m` | Differential-flatness transform mapping `(p, v, a, j)` to `(R, q, a_T, omega)` |
+| `step3_waypoints.m` | 5-phase VTOL waypoint generator (`circle`, `lemniscate`, `line`) |
+| `step4_cost_weights.m` | Control effort, phase-weighted flight time, and soft constraint penalties |
+| `step5_minco_optimize.m` | Minimum-snap MINCO spline solver, SQP time allocation, and 11-point feasibility audit |
+| `step6_plot_and_export.m` | Diagnostics plotting and `14x1` `ref_14_ts` timeseries export for Simulink |
+| `run_simulink_tracking.m` | Runs `controller_2_INDI_Robust.slx` and records 3D animated attitude tracking videos |
+
+### Running the Pipeline
+```matlab
+cd src/trajectory_optimization
+RP = step5_minco_optimize('circle');        % options: 'circle' | 'lemniscate' | 'line'
+R  = run_simulink_tracking('circle');       % simulates INDI model and exports MP4
